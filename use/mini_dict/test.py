@@ -3,11 +3,37 @@ from pathlib import Path
 from types import ModuleType
 import tests
 
+##
+sys.path.insert(0, f'{Path.cwd().parent}/development')
+from scripts import test
+sys.path.pop(0)
+print("test:", test)
+print("test.foo:", test.foo)
+##
+
+##
+
+
+text = (Path.cwd().parent / 'development/scripts/test.py').read_text(encoding="utf-8").strip()
+print("text:", text)
+##
+
+##
+path = Path(f'{Path.cwd().parent}/development/scripts/ding.py')
+path.parent.mkdir(parents=True, exist_ok=True)
+path.write_text("""
+ding = "DING"
+""", encoding="utf-8")
+
+print("parent:", str(Path.cwd().parent))
+##
+
 sys.path.insert(0, str(Path(__file__).parent.parent.parent.resolve()))
 
 from use.mini_dict import MiniDict
 
 from test import use
+sys.path.pop(0)
 
 ##MiniDict = use('use/mini_dict/mini_dict.py')
 

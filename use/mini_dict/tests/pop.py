@@ -10,3 +10,10 @@ def main(use, *args, **kwargs):
 
 
 
+if __name__ == "__main__":
+    import pathlib, sys
+
+    sys.path.insert(0, str(pathlib.Path(__file__).parent.parent.parent.parent.resolve()))
+    from test import use
+    sys.path.pop(0)
+    main(use)
