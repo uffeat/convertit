@@ -4,10 +4,12 @@ from types import ModuleType
 
 ##
 sys.path.insert(0, f'{Path.cwd().parent}/development/client_code')
-from tools import Dictionary
+from tools import Base, Dictionary, path
 
 sys.path.pop(0)
+print("Base:", Base)
 print("Dictionary:", Dictionary)
+print("path:", path)
 
 
 ##
