@@ -2,7 +2,7 @@
 # mini-racer
 # perhaps patch, perhaps effects, perhaps tools for args parsing, perhaps uid, perhaps caller etc.
 
-import tools
+import tools as tools
 
 print("tools:", tools)
 

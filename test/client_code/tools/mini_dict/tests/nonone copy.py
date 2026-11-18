@@ -14,7 +14,7 @@ if __name__ == "__main__":
 
     sys.path.insert(0, f'{Path.cwd().parent}/development/client_code')
 
-    import tools
+    import tools as tools
 
     ##from tools import Base, MiniDict, base
     Base = tools.__dict__.get('Base')

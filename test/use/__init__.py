@@ -10,7 +10,7 @@ def use():
 
     ##print("sys.path:", sys.path)
 
-    import tools
+    import tools as tools
     sys.path.pop(0)
     print("tools:", tools)
 
@@ -22,6 +22,6 @@ def use():
 
 
 
-    return main(tools=tools)
+    return main(test.client_code.tools=tools)
 
 use = use()

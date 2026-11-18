@@ -4,7 +4,7 @@
 # Itself main-wrapped, i.e., two-step
 # perhaps patch, perhaps effects, perhaps uid, perhaps caller etc.
 
-import tools
+import tools as tools
 
 print("tools:", tools)
 print(getattr(tools, "foo", None))
