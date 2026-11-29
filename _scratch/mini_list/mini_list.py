@@ -3,7 +3,7 @@ class MiniList(list):
         self.append(*args, **kwargs)
 
     def __call__(self, *args, **kwargs):
-        """."""
+        """Decorates execution context with DataList instance passed."""
         target = kwargs.pop(
             "target",
             next((v for i, v in enumerate(args) if not i and callable(v)), None),
@@ -17,11 +17,12 @@ class MiniList(list):
                 except:
                     pass
 
-            return run() if getattr(target, "__annotations__", {}).get("return") is None else run
-                
-
-            
-           
+            # NOTE Any none-None return annotation returns a deferred execution context
+            return (
+                run()
+                if getattr(target, "__annotations__", {}).get("return") is None
+                else run
+            )
 
         # Enable param decorator
         return lambda target: self(*args, target=target, **kwargs)
@@ -179,31 +180,116 @@ class MiniList(list):
 
 data = MiniList("a", "b", "c", "d", "e", None)
 print("data:", data)
-print("len(data):", len(data))
-print("data[10]:", data[10])
-print("data.pop(-1):", data.pop(-1))
-print("data.pop(10, False):", data.pop(10, False))
-print("data:", data)
-
-print("data.pop(lambda i, v: v=='b'):", data.pop(lambda i, v: v == "b"))
-print("data:", data)
 
 
-@data
-def deferred_scope(context) -> int:
-    print("context in deferred_scope:", context)
-    return 42
+class check:
+    def __init__(self, expected, identity=False):
+        """."""
+        self._.update(expected=expected, identity=identity)
+
+    @property
+    def _(self) -> dict:
+        return self.__dict__.setdefault("__", {})
+
+    def __getattr__(self, key: str):
+        return self._.get(key)
+        
+    def __call__(self, target: callable):
+        """."""
+        actual = target()
+        message = target.__doc__ or target.__name__
+
+        success = actual is self.expected if self.identity else actual == self.expected
+
+        class text:
+            def __getattr__(self, text):
+                return text
+        text = text()
+        
+
+        
+
+        print(f"{text.Success if success else text.Failure}: {message}")
+
+       
+        
+        
+            
+                
+                
+
+
+
+        
+
+
+
+        
+            
+
+        return self
+
+
+
+@check(0)
+def test():
+    """__getitem__ test"""
+    data = MiniList(1, 2, 3)
+    print("data:", data)
+
+    return data[10]
+
+    
+
+ 
+    
 
 
 
 
+def test():
+    """Tests __getitem__."""
+    data = MiniList(1, 2, 3)
+    print("data:", data)
 
-@data(foo=42)
-def immediate_scope(context: MiniList, *args, **kwargs):
-    print("context in immediate_scope:", context)
-    print("kwargs:", kwargs)
+    result = data[10]
+
+    assert result == 10
 
 
-print("immediate_scope:", immediate_scope)
+    print("data[10]:", data[10])
 
-print("deferred_scope():", deferred_scope())
+##test()
+
+
+def test():
+    """Tests __setitem__."""
+
+
+def test():
+    """Tests pop."""
+    print("data.pop(-1):", data.pop(-1))
+    print("data.pop(10, False):", data.pop(10, False))
+    print("data:", data)
+
+    print("data.pop(lambda i, v: v=='b'):", data.pop(lambda i, v: v == "b"))
+    print("data:", data)
+
+
+def test():
+    """Tests execution context."""
+
+    @data
+    def deferred_scope(context) -> int:
+        print("context in deferred_scope:", context)
+        return 42
+
+
+    @data(foo=42)
+    def immediate_scope(context: MiniList, *args, **kwargs):
+        print("context in immediate_scope:", context)
+        print("kwargs:", kwargs)
+
+
+    print("immediate_scope:", immediate_scope)
+    print("deferred_scope():", deferred_scope())
