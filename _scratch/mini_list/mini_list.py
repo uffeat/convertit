@@ -2,6 +2,30 @@ class MiniList(list):
     def __init__(self, *args, **kwargs):
         self.append(*args, **kwargs)
 
+    def __call__(self, *args, **kwargs):
+        """."""
+        target = kwargs.pop(
+            "target",
+            next((v for i, v in enumerate(args) if not i and callable(v)), None),
+        )
+        if target:
+
+            def run():
+                try:
+                    result = target(self, *args, **kwargs)
+                    return target if result is None else result
+                except:
+                    pass
+
+            return run() if getattr(target, "__annotations__", {}).get("return") is None else run
+                
+
+            
+           
+
+        # Enable param decorator
+        return lambda target: self(*args, target=target, **kwargs)
+
     def __getitem__(self, index):
         """Returns value by index (without IndexError risk) or sliced section."""
         if isinstance(index, int):
@@ -104,7 +128,7 @@ class MiniList(list):
         return (i for i, v in enumerate(self))
 
     def pop(self, *args, **kwargs):
-        """Removes value by index without IndexError risk (mimics dict.pop)."""
+        """Removes value by index or predicate without IndexError risk and with optional default."""
         index = kwargs.get(
             "index",
             next((v for i, v in enumerate(args) if not i and isinstance(v, int)), None),
@@ -122,16 +146,12 @@ class MiniList(list):
                             return list.pop(self, index)
                     except:
                         pass
-                return kwargs.get("default", next((v for i, v in enumerate(args) if i), None))
-            
+                return kwargs.get(
+                    "default", next((v for i, v in enumerate(args) if i), None)
+                )
             # Set default index
             index = -1
-
-
-
-
-            
-        # Do classis pop, but with guard rails
+        # Do classis pop, but with index guard rails
         return (
             list.pop(self, index)
             if (-len(self) <= index < len(self))
@@ -165,5 +185,25 @@ print("data.pop(-1):", data.pop(-1))
 print("data.pop(10, False):", data.pop(10, False))
 print("data:", data)
 
-print("data.pop(lambda i, v: v=='b'):", data.pop(lambda i, v: v=='b'))
+print("data.pop(lambda i, v: v=='b'):", data.pop(lambda i, v: v == "b"))
 print("data:", data)
+
+
+@data
+def deferred_scope(context) -> int:
+    print("context in deferred_scope:", context)
+    return 42
+
+
+
+
+
+@data(foo=42)
+def immediate_scope(context: MiniList, *args, **kwargs):
+    print("context in immediate_scope:", context)
+    print("kwargs:", kwargs)
+
+
+print("immediate_scope:", immediate_scope)
+
+print("deferred_scope():", deferred_scope())
