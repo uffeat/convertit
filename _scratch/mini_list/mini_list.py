@@ -24,6 +24,8 @@ class MiniList(list):
         for value in args:
             if value is not None:
                 list.append(self, value)
+        if kwargs:
+            list.append(self, kwargs)
         return self
 
     def copy(self, *args, **kwargs) -> "MiniList":
@@ -35,31 +37,17 @@ class MiniList(list):
 
     def extend(self, *args, **kwargs) -> "MiniList":
         for value in args:
-            list.extend(self, value)
+            if isinstance(value, (dict, list, tuple)):
+                list.extend(self, value)
+            else:
+                list.extend(self, list(value))
+                try:
+                    list.extend(self, list(value))
+                except:
+                    pass
+        if kwargs:
+            list.append(self, kwargs)
         return self
-
-    def extract(self, *args, **kwargs):
-        """Extracts and returns first value that satisfies predicate."""
-        predicate = kwargs.get(
-            "predicate",
-            next((v for i, v in enumerate(args) if not i and callable(v)), None),
-        )
-        default = kwargs.get(
-            "default",
-            next((v for i, v in enumerate(args) if i and not callable(v)), None),
-        )
-
-        if predicate:
-            for i, v in enumerate(self):
-                if predicate(i, v):
-                    return list.pop(self, i)
-            return default
-        else:
-
-            def result(predicate):
-                return self.extract(predicate=predicate, default=default)
-
-            return result
 
     def get(self, *args, **kwargs):
         """Returns value by index without IndexError risk (mimics dict.get)."""
@@ -103,7 +91,6 @@ class MiniList(list):
         if value is None:
             if -len(self) <= index < len(self):
                 list.pop(self, index)
-
         else:
             list.insert(self, index, value)
         return self
@@ -116,22 +103,44 @@ class MiniList(list):
         """Returns indices."""
         return (i for i, v in enumerate(self))
 
-    def values(self, *args, **kwargs) -> iter:
-        """Returns values."""
-        return (v for v in self)
-
     def pop(self, *args, **kwargs):
         """Removes value by index without IndexError risk (mimics dict.pop)."""
         index = kwargs.get(
             "index",
-            next((v for i, v in enumerate(args) if not i and isinstance(v, int)), -1),
+            next((v for i, v in enumerate(args) if not i and isinstance(v, int)), None),
         )
+        if index is None:
+            predicate = kwargs.get(
+                "predicate",
+                next((v for i, v in enumerate(args) if not i and callable(v)), None),
+            )
+            if predicate:
+                # Do predicate-based pop
+                for index, value in enumerate(self):
+                    try:
+                        if predicate(index, value):
+                            return list.pop(self, index)
+                    except:
+                        pass
+                return kwargs.get("default", next((v for i, v in enumerate(args) if i), None))
+            
+            # Set default index
+            index = -1
 
+
+
+
+            
+        # Do classis pop, but with guard rails
         return (
             list.pop(self, index)
             if (-len(self) <= index < len(self))
             else kwargs.get("default", next((v for i, v in enumerate(args) if i), None))
         )
+
+    def values(self, *args, **kwargs) -> iter:
+        """Returns values."""
+        return (v for v in self)
 
     def remove(self, *args, **kwargs) -> "MiniList":
         """Removes values without ValueError risk."""
@@ -146,20 +155,15 @@ class MiniList(list):
             if self.count(v) > 1:
                 list.pop(self, i)
         return self
-                
 
 
+data = MiniList("a", "b", "c", "d", "e", None)
+print("data:", data)
+print("len(data):", len(data))
+print("data[10]:", data[10])
+print("data.pop(-1):", data.pop(-1))
+print("data.pop(10, False):", data.pop(10, False))
+print("data:", data)
 
-data = MiniList('a', 'b', 'c', 'd', 'e', None)
-print('data:', data)
-print('len(data):', len(data))
-print('data[10]:', data[10])
-print('data.pop(10, False):', data.pop(10, False))
-print('data:', data)
-
-@data.extract()
-def extract(i, v):
-    return i==0
-
-print('data:', data)
-print('extract():', extract())
+print("data.pop(lambda i, v: v=='b'):", data.pop(lambda i, v: v=='b'))
+print("data:", data)
