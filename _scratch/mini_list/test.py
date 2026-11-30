@@ -1,0 +1,129 @@
+class text(str):
+    def __getattr__(self, text):
+        return self.__class__(text)
+
+
+text = text()
+
+
+class test:
+
+    results = {}
+
+    def __init__(self):
+
+        owner = self
+
+        class test:
+            def __init__(self, expected, identity=False):
+                self._.update(expected=expected, identity=identity)
+
+            @property
+            def _(self) -> dict:
+                return self.__dict__.setdefault("__", {})
+
+            def __getattr__(self, key: str):
+                return self._.get(key)
+
+            def __call__(self, target: callable):
+                """."""
+                signature = target.__doc__ or target.__name__
+
+                def log(*args):
+                    print(*[*args, f"(trace: {signature})"])
+
+                actual = target(log=log)
+                success = (
+                    actual is self.expected
+                    if self.identity
+                    else actual == self.expected
+                )
+
+                result = dict(actual=actual, expected=self.expected)
+
+                owner.results[signature] = dict(ok=success, **result)
+                if success:
+                    print(f"Success for '{signature}'.")
+                else:
+                    print(f"Error in '{signature}': {', '.join([f'{k}: {v}' for k, v in result.items()])}")
+
+                return self
+
+        self._.update(test=test)
+
+    @property
+    def _(self) -> dict:
+        return self.__dict__.setdefault("__", {})
+
+    def __getattr__(self, key: str):
+        return self._.get(key)
+
+    def __call__(self, *args, **kwargs):
+        return self.test(*args, **kwargs)
+
+
+test = test()
+
+
+if __name__ == "__main__":
+    from mini_list import MiniList
+
+    @test(None)
+    def _(log: callable = None):
+        """__getitem__"""
+        data = MiniList(1, 2, 3, None)
+        log("data:", data)
+
+        return data[10]
+
+    @test(None)
+    def _(log):
+        """__setitem__"""
+
+    @test((3, [1, 2]))
+    def _(log):
+        """valid simple pop"""
+        data = MiniList(1, 2, 3)
+        popped = data.pop(-1)
+        return popped, data
+
+    def _(log):
+        """invalid pop"""
+        data = MiniList(1, 2, 3)
+        actual = data.pop(10, False)
+        
+        print("data.pop(10, False):", actual)
+        print("data:", data)
+
+        print("data.pop(lambda i, v: v=='b'):", data.pop(lambda i, v: v == "b"))
+        print("data:", data)
+
+
+    def _(log):
+            """invalid pop"""
+            data = MiniList(1, 2, 3)
+            print("data.pop(-1):", data.pop(-1))
+            print("data.pop(10, False):", data.pop(10, False))
+            print("data:", data)
+    
+            print("data.pop(lambda i, v: v=='b'):", data.pop(lambda i, v: v == "b"))
+            print("data:", data)
+
+    def _(log):
+        """execution context"""
+        data = MiniList(1, 2, 3)
+
+        @data
+        def deferred_scope(context) -> int:
+            print("context in deferred_scope:", context)
+            return 42
+
+        @data(foo=42)
+        def immediate_scope(context: MiniList, *args, **kwargs):
+            print("context in immediate_scope:", context)
+            print("kwargs:", kwargs)
+
+        print("immediate_scope:", immediate_scope)
+        print("deferred_scope():", deferred_scope())
+
+    print("results:", test.results)
