@@ -17,7 +17,7 @@ class MiniList(list):
                 except:
                     pass
 
-            # NOTE Any none-None return annotation returns a deferred execution context
+            # NOTE Any no-None return annotation returns a deferred execution context
             return (
                 run()
                 if getattr(target, "__annotations__", {}).get("return") is None
@@ -141,6 +141,22 @@ class MiniList(list):
             )
             if predicate:
                 # Do predicate-based pop
+                if kwargs.get('all'):
+                    indices = [i for i, v in enumerate(self) if predicate(i, v)]
+                    print('indices:', indices)##
+                    result = []
+                    
+
+
+
+
+                    values = [list.pop(self, i) for i in indices]
+                    print('values:', values)##
+                    return values
+                    return [list.pop(self, i) for i, v in enumerate(self) if predicate(i, v)]
+
+
+
                 for index, value in enumerate(self):
                     try:
                         if predicate(index, value):
@@ -152,7 +168,7 @@ class MiniList(list):
                 )
             # Set default index
             index = -1
-        # Do classis pop, but with index guard rails
+        # Do classic pop, but with index guard rails
         return (
             list.pop(self, index)
             if (-len(self) <= index < len(self))

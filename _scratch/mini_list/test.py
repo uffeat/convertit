@@ -1,11 +1,3 @@
-class text(str):
-    def __getattr__(self, text):
-        return self.__class__(text)
-
-
-text = text()
-
-
 class test:
 
     results = {}
@@ -70,22 +62,45 @@ if __name__ == "__main__":
 
     @test(None)
     def _(log: callable = None):
-        """__getitem__"""
-        data = MiniList(1, 2, 3, None)
+        """invalid __getitem__"""
+        data = MiniList(10, 20, 30, None)
         log("data:", data)
-
         return data[10]
 
     @test(None)
     def _(log):
         """__setitem__"""
 
-    @test((3, [1, 2]))
+    @test((30, [10, 20]))
     def _(log):
-        """valid simple pop"""
-        data = MiniList(1, 2, 3)
+        """pop"""
+        data = MiniList(10, 20, 30)
         popped = data.pop(-1)
         return popped, data
+
+    @test((None, [10, 20, 30]))
+    def _(log):
+        """invalid pop"""
+        data = MiniList(10, 20, 30)
+        popped = data.pop(-10)
+        return popped, data
+
+
+    @test((30, [10, 20]))
+    def _(log):
+        """predicate pop"""
+        data = MiniList(10, 20, 30)
+        popped = data.pop(lambda i, v: v ==30)
+        return popped, data
+
+    @test(([20, 30], [10]))
+    def _(log):
+        """predicate pop all"""
+        data = MiniList(10, 20, 30)
+        popped = data.pop(lambda i, v: v >10, all=True)
+        return popped, data
+
+    
 
     def _(log):
         """invalid pop"""
