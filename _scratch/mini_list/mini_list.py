@@ -142,18 +142,23 @@ class MiniList(list):
             if predicate:
                 # Do predicate-based pop
                 if kwargs.get('all'):
+
+                    current = [*self]
+
+                    desired = [] # XXX TODO
+
+
                     indices = [i for i, v in enumerate(self) if predicate(i, v)]
                     print('indices:', indices)##
-                    result = []
+                    result = [list.pop(self, i) for i, v in enumerate(current) if i in indices]
                     
 
 
 
 
-                    values = [list.pop(self, i) for i in indices]
-                    print('values:', values)##
-                    return values
-                    return [list.pop(self, i) for i, v in enumerate(self) if predicate(i, v)]
+                    
+                    return result
+                    
 
 
 
