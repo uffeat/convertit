@@ -43,7 +43,8 @@ class MiniList(list):
                 return list.__getitem__(self, index)
 
     def __setitem__(self, index, value):
-        list.insert(self, index, value)
+        if value is not None:
+            list.insert(self, index, value)
 
     def append(self, *args, **kwargs) -> "MiniList":
         for value in args:
@@ -141,26 +142,18 @@ class MiniList(list):
             )
             if predicate:
                 # Do predicate-based pop
-                if kwargs.get('all'):
+                if kwargs.get("all"):
+                    result = []
+                    for index, value in enumerate(self):
+                        if predicate(index, value):
+                            list.__setitem__(self, index, None)
+                            result.append(value)
+                    while None in self:
+                        list.remove(self, None)
 
-                    current = [*self]
+                    print("self:", self)  ##
 
-                    desired = [] # XXX TODO
-
-
-                    indices = [i for i, v in enumerate(self) if predicate(i, v)]
-                    print('indices:', indices)##
-                    result = [list.pop(self, i) for i, v in enumerate(current) if i in indices]
-                    
-
-
-
-
-                    
                     return result
-                    
-
-
 
                 for index, value in enumerate(self):
                     try:
@@ -186,9 +179,16 @@ class MiniList(list):
 
     def remove(self, *args, **kwargs) -> "MiniList":
         """Removes values without ValueError risk."""
+        all_ = kwargs.get('all') is True
         for value in args:
-            if value in self:
-                list.remove(self, value)
+            if all_:
+                while value in self:
+                    list.remove(self, value)
+            else:
+
+                
+                if value in self:
+                    list.remove(self, value)
         return self
 
     def dedupe(self):
@@ -197,4 +197,3 @@ class MiniList(list):
             if self.count(v) > 1:
                 list.pop(self, i)
         return self
-
