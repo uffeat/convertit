@@ -2,12 +2,12 @@
 
 def main(
     MiniList: list = None, log: callable=(lambda *a, **k: None), **kwargs
-) -> tuple[bool, str]:
+) -> dict[bool, str]:
     data = MiniList(10, 20, 30)
     actual = data[0]
     expected = 10
     ok: bool = actual == expected
-    message: str = "success" if ok else 'failure'
+    message: str = "Correct reassignment to index 0" if ok else f'Incorrect reassignment to index 0'
     return ok, message
     
 

@@ -151,8 +151,6 @@ class MiniList(list):
                     while None in self:
                         list.remove(self, None)
 
-                    print("self:", self)  ##
-
                     return result
 
                 for index, value in enumerate(self):
@@ -179,14 +177,13 @@ class MiniList(list):
 
     def remove(self, *args, **kwargs) -> "MiniList":
         """Removes values without ValueError risk."""
-        all_ = kwargs.get('all') is True
+        all_ = kwargs.get("all") is True
         for value in args:
             if all_:
                 while value in self:
                     list.remove(self, value)
             else:
 
-                
                 if value in self:
                     list.remove(self, value)
         return self
