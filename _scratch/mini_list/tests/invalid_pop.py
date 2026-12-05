@@ -1,11 +1,13 @@
 """Tests pop for out-of-range index."""
 
-def main(MiniList=None, log=lambda *args, **kwargs: None, **kwargs):
+def main(
+    MiniList: list = None, log: callable=(lambda *a, **k: None), **kwargs
+) -> tuple[bool, str]:
     data: list = MiniList(10, 20, 30)
-    popped = data.pop(-10)
+    popped = data.pop(-10, False)
     
     actual = (popped, data)
-    expected = (None, [10, 20, 30])
+    expected = (False, [10, 20, 30])
     ok: bool = actual == expected
     message: str = "success" if ok else 'failure'
     return ok, message

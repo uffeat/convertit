@@ -1,6 +1,8 @@
 """Tests __getitem__ for in-range index."""
 
-def main(MiniList=None, log=lambda *args, **kwargs: None, **kwargs):
+def main(
+    MiniList: list = None, log: callable=(lambda *a, **k: None), **kwargs
+) -> tuple[bool, str]:
     data = MiniList(10, 20, 30)
     actual = data[0]
     expected = 10

@@ -1,8 +1,10 @@
 """Tests pop for in-range predicate-derived index."""
 
-def main(MiniList: list=None, log=lambda *args, **kwargs: None, **kwargs):
+def main(
+    MiniList: list = None, log: callable=(lambda *a, **k: None), **kwargs
+) -> tuple[bool, str]:
     data: list = MiniList(10, 20, 30)
-    popped = popped = data.pop(lambda i, v: v == 30)
+    popped = data.pop(lambda i, v: v == 30)
     actual = (popped, data)
     expected = (30, [10, 20])
     ok: bool = actual == expected
