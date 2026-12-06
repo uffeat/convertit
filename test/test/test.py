@@ -13,7 +13,7 @@ class Test:
 
     def __init__(self, file: str, *args, **kwargs):
 
-        tests = {
+        tests: dict[str, ModuleType] = {
             k: import_module(f"tests.{k}")
             for k in [
                 p.stem
@@ -77,7 +77,7 @@ class Test:
         return tuple([k for k, v in self._results.items() if v[0] is False])
 
     def summary(self, *args, **kwargs) -> dict[str, int]:
-        """."""
+        """Returns basic test stats."""
         results = [v[0] for v in self._results.values()]
         return dict(
             total=len(results),
@@ -87,7 +87,7 @@ class Test:
         )
 
     def ok(self, *args, **kwargs) -> bool | None:
-        """."""
+        """Returns aggregate pass flag with default option to ignore unrun tests."""
         if self._results:
             strict = kwargs.get("strict", False)
             results = [
@@ -98,6 +98,7 @@ class Test:
     def report(self, *args, **kwargs) -> dict:
         """Returns test records."""
         return dict(
+            meta=dict(self._meta),
             results={
                 name: {k: result[i] for i, k in enumerate(self.KEYS)}
                 for name, result in self._results.items()
@@ -105,7 +106,7 @@ class Test:
         )
 
     def save(self, *args, **kwargs) -> "Test":
-        """."""
+        """Saves test data to disk."""
         if self._results:
             content = dict(
                 meta=dict(

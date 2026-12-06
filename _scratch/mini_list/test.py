@@ -32,4 +32,4 @@ if __name__ == "__main__":
 
     print("report:", test.report())  ##
 
-    ##print("errors:", test.errors())  ##
+    print("errors:", test.errors())  ##
