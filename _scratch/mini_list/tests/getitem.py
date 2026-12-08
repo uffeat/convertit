@@ -3,6 +3,13 @@
 def main(
     MiniList: list = None, log: callable=(lambda *a, **k: None), **kwargs
 ) -> dict[bool, str]:
+
+    import sys
+    print("sys.modules.get('foo'):", sys.modules.get('use'))##
+    print("sys.modules.get('tools/mini_list'):", sys.modules.get('tools/mini_list'))##
+
+
+    
     data = MiniList(10, 20, 30)
     actual = data[0]
     expected = 10

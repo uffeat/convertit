@@ -44,7 +44,9 @@ class MiniList(list):
 
     def __setitem__(self, index, value):
         if value is not None:
-            list.insert(self, index, value)
+            (list.__setitem__ if (-len(self) <= index < len(self)) else list.insert)(
+                self, index, value
+            )
 
     def append(self, *args, **kwargs) -> "MiniList":
         for value in args:
@@ -188,9 +190,13 @@ class MiniList(list):
                     list.remove(self, value)
         return self
 
-    def dedupe(self):
+    def dedupe(self, *args, **kwargs):
         """."""
-        for i, v in enumerate(self):
-            if self.count(v) > 1:
-                list.pop(self, i)
+        values = set()
+        for v in self:
+            if v in values:
+                list.remove(self, v)
+            else:
+                values.add(v)
+
         return self
