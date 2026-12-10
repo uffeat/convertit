@@ -4,9 +4,26 @@ import sys
 from mini_list import MiniList
 
 ##
+
+
+
 import mini_list
 
 sys.modules.update({'tools/mini_list': mini_list})
+##
+
+print("sys.path:", sys.path)  ##
+
+##
+
+
+sys.path.insert(0, f"{Path.cwd()}")
+import tools
+
+from test.test.test import Test
+
+
+##
 
 
 
@@ -14,6 +31,13 @@ sys.modules.update({'tools/mini_list': mini_list})
 parent = Path.cwd().parent
 insertion = f"{parent}"
 sys.path.insert(0, insertion)
+
+
+
+
+
+
+
 Test = import_module(f"{parent.stem}.test.test.test").Test
 while insertion in sys.path:
     sys.path.remove(insertion)
