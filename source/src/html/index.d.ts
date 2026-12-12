@@ -2,10 +2,10 @@
  * Returns interpolated html as-is.
  * Leverages lit-html VS Code plugin for authoring html in js/ts.
  */
-export const html = (
+export const html: (
   strings: TemplateStringsArray,
   ...values: unknown[]
-): string;
+) => string;
 
 /**
  * Returns interpolated html with option for post-processor binding.
@@ -15,4 +15,4 @@ export function Html(
   this: ((result: string) => unknown) | undefined,
   strings: TemplateStringsArray,
   ...values: unknown[]
-)
+): unknown;
