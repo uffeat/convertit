@@ -1,29 +1,18 @@
-import './style.css'
+import './main.css'
 import heroImg from './assets/hero.png'
 import typescriptLogo from './assets/typescript.svg'
 import viteLogo from './assets/vite.svg'
 import { setupCounter } from './counter.ts'
 
-//import { html } from './html'
 
-let { html, Html } = await import('./html')
-
-html = Html.bind((html) => {
-  const element = document.createElement('div')
-  element.innerHTML = html
-  return element
-})
-
-
-const foo = html`<button>Foo</button>`;
-console.log('foo:', foo)
+const { html } = await import('../assets/html/index.ts')
 
 
 
 
-html = Html;
 
-//
+
+
 document.querySelector<HTMLDivElement>('#app')!.innerHTML = html`
 <section id="center">
   <div class="hero">
